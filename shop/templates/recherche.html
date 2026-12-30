@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DecoShop - Recherche et filtres</title>
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --card: #fffdf9;
+      --primary: #8c6a52;
+      --primary-dark: #6f523e;
+      --accent: #556b52;
+      --border: #dfd3c3;
+      --text: #3e332b;
+      --muted: #7a6d63;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container { max-width: 800px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 18px; }
+    header h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .search-box button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .search-box button:hover { background: var(--primary-dark); }
+
+    .filters {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+    }
+
+    .filter-group label { font-weight: 600; color: var(--muted); }
+
+    .filter-group select,
+    .filter-group input {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn-reset {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .message {
+      background: #fff8eb;
+      border: 1px solid #e6cfa8;
+      color: #6b4e16;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+
+    .results-count { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .product-card:hover { border-color: var(--primary); }
+
+    .product-info h3 { margin: 0 0 4px 0; font-size: 1.05rem; }
+    .product-meta { font-size: 0.85rem; color: var(--muted); margin: 2px 0; }
+
+    .badge-best {
+      display: inline-block;
+      background: #e6efe4;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+    }
+
+    .product-price { text-align: right; min-width: 110px; }
+    .product-price .price { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+    .product-price .date { font-size: 0.72rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>DecoShop</h1>
+      <p>Comparateur de prix de décoration au Maroc</p>
+    </header>
+
+    <form method="get" action="{% url 'recherche_articles' %}">
+      <div class="search-box">
+        <input
+          type="text"
+          name="q"
+          value="{{ query }}"
+          placeholder="Rechercher un article (ex. lampe, tapis, miroir...)"
+        />
+        <button type="submit">Rechercher</button>
+      </div>
+
+      <div class="filters">
+        <div class="filter-group">
+          <label for="piece">Pièce</label>
+          <select name="piece" id="piece">
+            <option value="">Toutes</option>
+            {% for val, label in piece_choices %}
+              <option value="{{ val }}" {% if piece == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="categorie">Catégorie</label>
+          <select name="categorie" id="categorie">
+            <option value="">Toutes</option>
+            {% for val, label in categorie_choices %}
+              <option value="{{ val }}" {% if categorie == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="style">Style</label>
+          <select name="style" id="style">
+            <option value="">Tous</option>
+            {% for val, label in style_choices %}
+              <option value="{{ val }}" {% if style == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="type_magasin">Type de magasin</label>
+          <select name="type_magasin" id="type_magasin">
+            <option value="">Tous</option>
+            {% for val, label in type_choices %}
+              <option value="{{ val }}" {% if type_magasin == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="prix_max">Prix max (DH)</label>
+          <input type="number" name="prix_max" id="prix_max" value="{{ prix_max }}" placeholder="Ex: 400" min="0" />
+        </div>
+
+        <a href="{% url 'recherche_articles' %}" class="btn-reset">Réinitialiser les filtres</a>
+      </div>
+    </form>
+
+    {% if message %}
+      <div class="message">{{ message }}</div>
+    {% endif %}
+
+    {% if resultats %}
+      <div class="results-count">{{ resultats|length }} article(s) trouvé(s)</div>
+      {% for item in resultats %}
+        <a href="{% url 'article_detail' item.article.pk %}" class="product-card">
+          <div class="product-info">
+            {% if item.meilleure_offre %}
+              <span class="badge-best">MEILLEUR PRIX</span>
+            {% endif %}
+            <h3>{{ item.article.nom }}</h3>
+            {% if item.meilleure_offre %}
+              <p class="product-meta">
+                <strong>{{ item.meilleure_offre.magasin.nom }}</strong>
+                • {{ item.meilleure_offre.magasin.get_type_magasin_display }}
+              </p>
+            {% endif %}
+            <p class="product-meta">
+              Pièce : {{ item.article.get_piece_display }} |
+              Catégorie : {{ item.article.get_categorie_display }} |
+              Style : {{ item.article.get_style_display }}
+            </p>
+          </div>
+
+          <div class="product-price">
+            {% if item.meilleure_offre %}
+              <div class="price">{{ item.meilleure_offre.prix }} DH</div>
+              <div class="date">{{ item.nb_offres }} offre(s)</div>
+            {% else %}
+              <div class="date">Aucune offre</div>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    {% elif not message %}
+      <div class="message">
+        Aucun article trouvé. Essayez de modifier votre recherche ou vos filtres.
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>
