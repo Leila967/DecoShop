@@ -39,5 +39,9 @@
     {% if meilleure_offre and meilleure_offre.magasin.latitude and meilleure_offre.magasin.longitude %}
         <a href="https://www.google.com/maps/dir/?api=1&destination={{ meilleure_offre.magasin.latitude }},{{ meilleure_offre.magasin.longitude }}" target="_blank" class="btn btn-green">➤ Itinéraire</a>
     {% endif %}
+    {% if meilleure_offre and meilleure_offre.magasin %}
+        <a href="{% url 'magasin_carte' meilleure_offre.magasin.id %}" class="btn btn-green">📍 Voir ce magasin sur la carte</a>
+    {% endif %}
+    <a href="{% url 'carte_magasins' %}" class="btn btn-brown">🗺️ Voir tous les magasins</a>
 </div>
 {% endblock %}
