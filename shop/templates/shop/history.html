@@ -1,35 +1,40 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Historique des recherches - DecoShop</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 15px; }
-        li { padding: 10px; border-bottom: 1px solid #eee; }
-        button { background: #c62828; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; margin-bottom: 15px; }
-    </style>
-</head>
-<body>
-    <h1>Historique de mes recherches</h1>
-    <p><a href="{% url 'article_list' %}">← Retour au catalogue</a></p>
+{% extends "shop/base.html" %}
+{% block title %}Historique des recherches - DecoShop{% endblock %}
 
+{% block content %}
+<div class="topbar">
+    <a href="{% url 'article_list' %}" class="back-btn">←</a>
+    <h2>Historique de mes recherches</h2>
+    <span></span>
+</div>
+
+<div class="content">
     {% if historique %}
+        <div class="card">
+            <ul style="list-style:none; padding:0; margin:0;">
+                {% for item in historique %}
+                    <li style="padding:10px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                        <a href="{% url 'article_list' %}?q={{ item.requete }}" style="color:var(--text); text-decoration:none; font-weight:600;">
+                            🔍 {{ item.requete }}
+                        </a>
+                        <span style="font-size:12px; color:var(--muted);">
+                            {{ item.date_recherche|date:"d/m/Y H:i" }}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
         <form method="post" action="{% url 'clear_history' %}">
             {% csrf_token %}
-            <button type="submit">Vider l'historique</button>
+            <button type="submit" class="btn btn-brown">Effacer l'historique</button>
         </form>
-        <ul>
-            {% for h in historique %}
-                <li>
-                    <strong>{{ h.requete }}</strong>
-                    {% if h.piece %} — Pièce : {{ h.piece }}{% endif %}
-                    {% if h.categorie %} — Catégorie : {{ h.categorie }}{% endif %}
-                    <small>({{ h.date_recherche|date:"d/m/Y H:i" }})</small>
-                </li>
-            {% endfor %}
-        </ul>
     {% else %}
-        <p>Aucune recherche enregistrée.</p>
+        <div class="card" style="text-align:center; color:var(--muted);">
+            Aucune recherche enregistrée.
+        </div>
     {% endif %}
-</body>
-</html>
+
+    <a href="{% url 'article_list' %}" class="btn btn-green">← Retour au catalogue</a>
+</div>
+{% endblock %}

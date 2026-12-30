@@ -1,32 +1,37 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Mes Favoris - DecoShop</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; }
-        .item { display: flex; justify-content: space-between; align-items: center; border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
-        button { background: #c62828; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
-    </style>
-</head>
-<body>
-    <h1>Mes favoris par pièce</h1>
-    <p><a href="{% url 'article_list' %}">← Retour au catalogue</a></p>
+{% extends "shop/base.html" %}
+{% block title %}Mes Favoris - DecoShop{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <h1>Mes Favoris</h1>
+    <span class="icon-btn">⚙</span>
+</div>
+
+<div class="content">
+    <h3 style="margin:0 0 10px;">Listes par pièce</h3>
+    <div class="pills">
+        {% for piece in favoris_par_piece.keys %}
+            <span class="pill {% if forloop.first %}active{% endif %}">{{ piece }}</span>
+        {% endfor %}
+    </div>
 
     {% for piece, items in favoris_par_piece.items %}
-        <h2>{{ piece }}</h2>
         {% for fav in items %}
-            <div class="item">
-                <a href="{% url 'article_detail' fav.article.pk %}"><strong>{{ fav.article.nom }}</strong></a>
+            <div class="product-card">
+                <div class="product-thumb" style="width:68px; height:68px;"></div>
+                <div class="product-info">
+                    <a href="{% url 'article_detail' fav.article.pk %}" class="product-title">{{ fav.article.nom }}</a>
+                    <span class="badge" style="background:var(--pill-bg); color:var(--text);">{{ piece }}</span>
+                </div>
                 <form method="post" action="{% url 'toggle_favori' fav.article.pk %}">
                     {% csrf_token %}
                     <input type="hidden" name="piece" value="{{ fav.piece }}">
-                    <button type="submit">Retirer</button>
+                    <button type="submit" class="heart-btn" title="Retirer">❤️</button>
                 </form>
             </div>
         {% endfor %}
     {% empty %}
-        <p>Vous n'avez aucun favori pour le moment.</p>
+        <div class="card">Vous n'avez aucun favori pour le moment.</div>
     {% endfor %}
-</body>
-</html>
+</div>
+{% endblock %}

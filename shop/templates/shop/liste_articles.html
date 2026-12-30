@@ -1,50 +1,51 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>DecoShop - Catalogue</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 30px auto; padding: 0 15px; }
-        .tri-bar { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
-        select { padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-        .card { border: 1px solid #ddd; border-radius: 8px; padding: 15px; }
-        .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 5px; }
-        .prix { font-weight: bold; color: #2e7d32; }
-        a { text-decoration: none; color: #333; }
-    </style>
-</head>
-<body>
-    <h1>Catalogue DecoShop</h1>
+{% extends "shop/base.html" %}
+{% block title %}Résultats - DecoShop{% endblock %}
 
-    <form method="get" class="tri-bar">
-        <label for="tri"><strong>Trier par :</strong></label>
-        <select name="tri" id="tri" onchange="this.form.submit()">
-            <option value="prix_asc" {% if tri == "prix_asc" %}selected{% endif %}>Prix : croissant</option>
-            <option value="prix_desc" {% if tri == "prix_desc" %}selected{% endif %}>Prix : décroissant</option>
-            <option value="nom_asc" {% if tri == "nom_asc" %}selected{% endif %}>Nom : A → Z</option>
-            <option value="nom_desc" {% if tri == "nom_desc" %}selected{% endif %}>Nom : Z → A</option>
-            <option value="recent" {% if tri == "recent" %}selected{% endif %}>Plus récent</option>
+{% block content %}
+<div class="topbar">
+    <a href="{% url 'recherche_articles' %}" class="back-btn">←</a>
+    <form method="get" style="flex:1; margin:0 0 0 8px;">
+        <div class="search-bar" style="margin-bottom:0; padding:7px 10px;">
+            <span>🔍</span>
+            <input type="text" name="q" value="{{ q }}" placeholder="Rechercher...">
+        </div>
+    </form>
+</div>
+
+<div class="content">
+    <form method="get" class="pills" style="align-items:center;">
+        <input type="hidden" name="q" value="{{ q }}">
+        <span class="pill">⚙ Filtrer</span>
+        <select name="tri" onchange="this.form.submit()" class="pill" style="cursor:pointer;">
+            <option value="prix_asc" {% if tri == 'prix_asc' %}selected{% endif %}>↑↓ Trier : Prix croissant</option>
+            <option value="prix_desc" {% if tri == 'prix_desc' %}selected{% endif %}>↑↓ Trier : Prix décroissant</option>
+            <option value="nom_asc" {% if tri == 'nom_asc' %}selected{% endif %}>Nom (A-Z)</option>
+            <option value="recent" {% if tri == 'recent' %}selected{% endif %}>Plus récent</option>
         </select>
     </form>
 
-    <div class="grid">
-        {% for article in articles %}
-            <div class="card">
-                {% if article.image_url %}
-                    <img src="{{ article.image_url }}" alt="{{ article.nom }}">
-                {% endif %}
-                <h3><a href="{% url 'article_detail' article.pk %}">{{ article.nom }}</a></h3>
-                <p>{{ article.get_piece_display }} • {{ article.get_categorie_display }}</p>
+    <h2 style="margin:0 0 2px; font-size:20px;">Résultats de recherche</h2>
+    <p style="margin:0 0 14px; font-size:13px; color:var(--muted);">{{ articles|length }} article(s) trouvé(s)</p>
+
+    {% for article in articles %}
+        <div class="product-card">
+            <div class="product-thumb"></div>
+            <div class="product-info">
+                <span class="badge">Meilleur prix</span>
+                <a href="{% url 'article_detail' article.pk %}" class="product-title">{{ article.nom }}</a>
+                <p class="product-meta">{{ article.get_piece_display }}</p>
                 {% if article.prix_min %}
-                    <p class="prix">À partir de {{ article.prix_min }} DH</p>
-                {% else %}
-                    <p>Prix non disponible</p>
+                    <div class="product-price">{{ article.prix_min }} DH</div>
                 {% endif %}
             </div>
-        {% empty %}
-            <p>Aucun article trouvé.</p>
-        {% endfor %}
-    </div>
-</body>
-</html>
+            <form method="post" action="{% url 'toggle_favori' article.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="piece" value="{{ article.piece }}">
+                <button type="submit" class="heart-btn" title="Ajouter aux favoris">♡</button>
+            </form>
+        </div>
+    {% empty %}
+        <div class="card">Aucun article trouvé.</div>
+    {% endfor %}
+</div>
+{% endblock %}
