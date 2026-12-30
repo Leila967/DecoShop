@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Historique des recherches - DecoShop</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 15px; }
+        li { padding: 10px; border-bottom: 1px solid #eee; }
+        button { background: #c62828; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <h1>Historique de mes recherches</h1>
+    <p><a href="{% url 'article_list' %}">← Retour au catalogue</a></p>
+
+    {% if historique %}
+        <form method="post" action="{% url 'clear_history' %}">
+            {% csrf_token %}
+            <button type="submit">Vider l'historique</button>
+        </form>
+        <ul>
+            {% for h in historique %}
+                <li>
+                    <strong>{{ h.requete }}</strong>
+                    {% if h.piece %} — Pièce : {{ h.piece }}{% endif %}
+                    {% if h.categorie %} — Catégorie : {{ h.categorie }}{% endif %}
+                    <small>({{ h.date_recherche|date:"d/m/Y H:i" }})</small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Aucune recherche enregistrée.</p>
+    {% endif %}
+</body>
+</html>

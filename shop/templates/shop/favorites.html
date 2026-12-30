@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Favoris - DecoShop</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; }
+        .item { display: flex; justify-content: space-between; align-items: center; border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+        button { background: #c62828; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Mes favoris par pièce</h1>
+    <p><a href="{% url 'article_list' %}">← Retour au catalogue</a></p>
+
+    {% for piece, items in favoris_par_piece.items %}
+        <h2>{{ piece }}</h2>
+        {% for fav in items %}
+            <div class="item">
+                <a href="{% url 'article_detail' fav.article.pk %}"><strong>{{ fav.article.nom }}</strong></a>
+                <form method="post" action="{% url 'toggle_favori' fav.article.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="piece" value="{{ fav.piece }}">
+                    <button type="submit">Retirer</button>
+                </form>
+            </div>
+        {% endfor %}
+    {% empty %}
+        <p>Vous n'avez aucun favori pour le moment.</p>
+    {% endfor %}
+</body>
+</html>
