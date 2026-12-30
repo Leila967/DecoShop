@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DecoShop{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'shop/style.css' %}">
+</head>
+<body>
+<div class="app-shell">
+    {% block content %}{% endblock %}
+
+    {% block bottom_nav %}
+    <nav class="bottom-nav">
+        <a href="{% url 'recherche_articles' %}" class="{% if request.resolver_match.url_name == 'recherche_articles' %}active{% endif %}">
+            <span>🏠</span>
+            <span>Accueil</span>
+        </a>
+        <a href="{% url 'favorites' %}" class="{% if request.resolver_match.url_name == 'favorites' %}active{% endif %}">
+            <span>♡</span>
+            <span>Favoris</span>
+        </a>
+        <a href="{% if user.is_authenticated %}{% url 'history' %}{% else %}{% url 'login' %}{% endif %}" class="{% if request.resolver_match.url_name == 'history' or request.resolver_match.url_name == 'login' %}active{% endif %}">
+            <span>👤</span>
+            <span>Profil</span>
+        </a>
+    </nav>
+    {% endblock %}
+</div>
+</body>
+</html>

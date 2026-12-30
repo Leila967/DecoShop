@@ -1,187 +1,43 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ article.nom }} - DecoShop</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5efe6;
-            color: #2f261f;
-            padding-bottom: 80px;
-        }
-        .container {
-            max-width: 440px;
-            margin: 0 auto;
-            background: #fbf7f2;
-            min-height: 100vh;
-            padding: 16px;
-            box-sizing: border-box;
-        }
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-            font-weight: bold;
-        }
-        .topbar a {
-            text-decoration: none;
-            color: #2f261f;
-            font-size: 20px;
-        }
-        .product-img {
-            width: 100%;
-            height: 240px;
-            object-fit: cover;
-            border-radius: 16px;
-            background: #e6dcd0;
-        }
-        .badge {
-            display: inline-block;
-            margin-top: 12px;
-            padding: 5px 10px;
-            border-radius: 20px;
-            background: #a48a5b;
-            color: #fff;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        h1 {
-            font-size: 20px;
-            margin: 10px 0 4px;
-        }
-        .price {
-            font-size: 24px;
-            font-weight: bold;
-            margin-bottom: 14px;
-        }
-        .info-card {
-            background: #f2ece3;
-            border: 1px solid #e0d6c8;
-            border-radius: 14px;
-            padding: 12px 14px;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-        .section-title {
-            font-weight: bold;
-            margin: 16px 0 6px;
-        }
-        .description {
-            font-size: 14px;
-            color: #4f4339;
-            line-height: 1.5;
-        }
-        .btn {
-            display: block;
-            text-align: center;
-            padding: 12px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: bold;
-            color: #fff;
-            margin-top: 10px;
-        }
-        .btn-page { background: #8f6b50; }
-        .btn-map { background: #4a6b54; }
-        .other-offers {
-            margin-top: 18px;
-            font-size: 14px;
-        }
-        .offer-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #fff;
-            border-radius: 10px;
-            padding: 10px 12px;
-            margin-top: 8px;
-        }
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 440px;
-            background: #fbf7f2;
-            border-top: 1px solid #e0d6c8;
-            display: flex;
-            justify-content: space-around;
-            padding: 10px 0;
-            font-size: 12px;
-        }
-        .bottom-nav a {
-            text-decoration: none;
-            color: #5c4f44;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="topbar">
-            <a href="javascript:history.back()">&larr;</a>
-            <span>Détail du produit</span>
-            <span>&#9829;</span>
+{% extends "shop/base.html" %}
+{% block title %}{{ article.nom }} - DecoShop{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <a href="javascript:history.back()" class="back-btn">←</a>
+    <h2>Détail du produit</h2>
+    <form method="post" action="{% url 'toggle_favori' article.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="piece" value="{{ article.piece }}">
+        <button type="submit" class="heart-btn">{% if est_favori %}❤️{% else %}♡{% endif %}</button>
+    </form>
+</div>
+
+<div class="content">
+    <div class="card" style="height:220px; background:linear-gradient(135deg,#e2d2be,#bfa382);"></div>
+
+    <span class="badge">Meilleur prix • Magasin physique</span>
+    <h2 style="margin:4px 0;">{{ article.nom }}</h2>
+    {% if meilleure_offre %}
+        <div style="font-size:26px; font-weight:800; margin-bottom:12px;">{{ meilleure_offre.prix }} DH</div>
+
+        <div class="card" style="font-size:14px; line-height:1.6;">
+            <div><strong>Vendu par :</strong> {{ meilleure_offre.magasin.nom }}</div>
+            {% if meilleure_offre.magasin.adresse %}
+                <div><strong>Adresse :</strong> {{ meilleure_offre.magasin.adresse }}</div>
+            {% endif %}
+            <div><strong>Disponibilité :</strong> {% if meilleure_offre.disponible %}En stock{% else %}Rupture{% endif %}</div>
+            <div><strong>Dernière mise à jour :</strong> {{ meilleure_offre.date_mise_a_jour|date:"d/m/Y" }}</div>
         </div>
+    {% endif %}
 
-        {% if article.image_url %}
-            <img src="{{ article.image_url }}" alt="{{ article.nom }}" class="product-img">
-        {% endif %}
+    <h3 style="margin:12px 0 6px;">Description</h3>
+    <p style="margin:0 0 14px; font-size:14px; color:var(--text);">{{ article.description|default:"Aucune description disponible." }}</p>
 
-        {% if meilleure_offre %}
-            <span class="badge">
-                Meilleur prix &bull; {{ meilleure_offre.magasin.get_type_magasin_display }}
-            </span>
-
-            <h1>{{ article.nom }}</h1>
-            <div class="price">{{ meilleure_offre.prix }} DH</div>
-
-            <div class="info-card">
-                <div>Vendu par : <strong>{{ meilleure_offre.magasin.nom }}</strong></div>
-                {% if meilleure_offre.magasin.adresse %}
-                    <div>Adresse : {{ meilleure_offre.magasin.adresse }}</div>
-                {% endif %}
-                <div>Disponibilité : {{ meilleure_offre.disponibilite }}</div>
-                <div>Dernière mise à jour : {{ meilleure_offre.date_mise_a_jour|date:"d/m/Y" }}</div>
-            </div>
-
-            <div class="section-title">Description</div>
-            <p class="description">{{ article.description|default:"Aucune description disponible." }}</p>
-
-            {% if meilleure_offre.lien_produit %}
-                <a href="{{ meilleure_offre.lien_produit }}" target="_blank" class="btn btn-page">Voir la page</a>
-            {% endif %}
-
-            {% if meilleure_offre.magasin.type_magasin == "physique" %}
-                <a href="#" class="btn btn-map">Itinéraire</a>
-            {% endif %}
-
-            {% if offres|length > 1 %}
-                <div class="other-offers">
-                    <div class="section-title">Autres magasins</div>
-                    {% for offre in offres|slice:"1:" %}
-                        <div class="offer-row">
-                            <span>{{ offre.magasin.nom }} ({{ offre.magasin.get_type_magasin_display }})</span>
-                            <strong>{{ offre.prix }} DH</strong>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% else %}
-            <h1>{{ article.nom }}</h1>
-            <p class="description">Aucune offre n’est encore enregistrée pour cet article.</p>
-        {% endif %}
-    </div>
-
-    <div class="bottom-nav">
-        <a href="/">Accueil</a>
-        <a href="#">Favoris</a>
-        <a href="/admin/">Profil</a>
-        <a href="{% url 'magasin_carte' offre.magasin.id %}">Voir la carte et l'itinéraire</a>
-    </div>
-</body>
-</html>
+    {% if meilleure_offre and meilleure_offre.lien_produit %}
+        <a href="{{ meilleure_offre.lien_produit }}" target="_blank" class="btn btn-brown">↗ Voir la page</a>
+    {% endif %}
+    {% if meilleure_offre and meilleure_offre.magasin.latitude and meilleure_offre.magasin.longitude %}
+        <a href="https://www.google.com/maps/dir/?api=1&destination={{ meilleure_offre.magasin.latitude }},{{ meilleure_offre.magasin.longitude }}" target="_blank" class="btn btn-green">➤ Itinéraire</a>
+    {% endif %}
+</div>
+{% endblock %}
