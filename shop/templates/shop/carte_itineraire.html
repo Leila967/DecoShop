@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itinéraire & Carte | DecoShop</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #ebe6de;
+            color: #2f2a24;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .phone-shell {
+            width: 100%;
+            max-width: 430px;
+            background-color: #f6f3ed;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        /* En-tête */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e3dcd0;
+            background-color: #f6f3ed;
+        }
+        .back-btn {
+            position: absolute;
+            left: 16px;
+            color: #2f2a24;
+            text-decoration: none;
+            font-size: 20px;
+            padding: 4px 8px;
+        }
+        .header h1 {
+            font-size: 17px;
+            font-weight: 600;
+        }
+        /* Bloc Départ / Arrivée */
+        .route-inputs {
+            padding: 10px 20px;
+            background-color: #f6f3ed;
+        }
+        .route-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #e3dcd0;
+        }
+        .route-row:last-child {
+            border-bottom: none;
+        }
+        .route-row label {
+            color: #5a5248;
+            margin-right: 6px;
+            white-space: nowrap;
+        }
+        .route-row select, .route-row span {
+            flex: 1;
+            background: transparent;
+            border: none;
+            font-size: 14px;
+            color: #2f2a24;
+            font-family: inherit;
+            outline: none;
+        }
+        .gps-chip {
+            background: #e9e2d6;
+            border: none;
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 12px;
+            color: #4b4339;
+            cursor: pointer;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+        /* Carte */
+        #map {
+            flex: 1;
+            min-height: 360px;
+            width: 100%;
+            z-index: 1;
+        }
+        /* Marqueurs personnalisés A / B */
+        .pin {
+            width: 28px;
+            height: 28px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        }
+        .pin span {
+            transform: rotate(45deg);
+            color: #fff;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .pin-a { background-color: #2f6db5; }
+        .pin-b { background-color: #b5453a; }
+        /* Panneau du bas */
+        .bottom-sheet {
+            background-color: #f3eee5;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            padding: 18px 20px 14px;
+            box-shadow: 0 -4px 14px rgba(0,0,0,0.06);
+            position: relative;
+            z-index: 2;
+            margin-top: -14px;
+        }
+        .sheet-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3d362e;
+            margin-bottom: 4px;
+        }
+        .sheet-metrics {
+            font-size: 24px;
+            font-weight: 700;
+            color: #221e19;
+            margin-bottom: 2px;
+        }
+        .sheet-sub {
+            font-size: 13px;
+            color: #6b6358;
+            margin-bottom: 14px;
+        }
+        .btn-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background-color: #608568;
+            color: #fff;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .btn-nav:hover {
+            background-color: #4f7056;
+        }
+        /* Barre de navigation inférieure */
+        .tab-bar {
+            display: flex;
+            justify-content: space-around;
+            background-color: #faf7f2;
+            border-top: 1px solid #e3dcd0;
+            padding: 8px 0 10px;
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #6b6358;
+            font-size: 11px;
+            gap: 3px;
+        }
+        .tab-item.active {
+            color: #608568;
+            font-weight: 600;
+        }
+        .tab-item svg {
+            width: 22px;
+            height: 22px;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-shell">
+        <header class="header">
+            <a href="javascript:history.back()" class="back-btn" aria-label="Retour">←</a>
+            <h1>Itinéraire &amp; Carte</h1>
+        </header>
+
+        <div class="route-inputs">
+            <div class="route-row">
+                <label>Départ :</label>
+                <span id="depart-label">Ma position (Oujda)</span>
+                <button type="button" id="btn-gps" class="gps-chip">GPS</button>
+            </div>
+            <div class="route-row">
+                <label for="magasin-select">Arrivée :</label>
+                <select id="magasin-select"></select>
+            </div>
+        </div>
+
+        <div id="map"></div>
+
+        <section class="bottom-sheet">
+            <div class="sheet-title" id="sheet-title">Itinéraire vers le magasin</div>
+            <div class="sheet-metrics" id="sheet-metrics">-- min • -- km</div>
+            <div class="sheet-sub" id="sheet-sub">Clique sur la carte ou sur GPS pour choisir ton départ</div>
+            <a id="btn-google-maps" href="#" target="_blank" class="btn-nav">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                </svg>
+                Lancer la navigation
+            </a>
+        </section>
+
+        <nav class="tab-bar">
+            <a href="{% url 'recherche_articles' %}" class="tab-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V20h14V9.5"></path>
+                </svg>
+                <span>Accueil</span>
+            </a>
+            <a href="{% url 'favorites' %}" class="tab-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"></path>
+                </svg>
+                <span>Favoris</span>
+            </a>
+            <a href="{% url 'history' %}" class="tab-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"></path>
+                </svg>
+                <span>Profil</span>
+            </a>
+        </nav>
+    </div>
+
+    {{ magasins|json_script:"magasins-data" }}
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const magasins = JSON.parse(document.getElementById('magasins-data').textContent);
+        const selectEl = document.getElementById('magasin-select');
+        const departLabel = document.getElementById('depart-label');
+        const sheetTitle = document.getElementById('sheet-title');
+        const sheetMetrics = document.getElementById('sheet-metrics');
+        const sheetSub = document.getElementById('sheet-sub');
+        const btnNav = document.getElementById('btn-google-maps');
+        const btnGps = document.getElementById('btn-gps');
+
+        // Position par défaut : Oujda
+        let startLat = 34.6814;
+        let startLng = -1.9086;
+
+        const map = L.map('map', { zoomControl: false }).setView([startLat, startLng], 13);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri'
+        }).addTo(map);
+
+        const iconA = L.divIcon({
+            className: '',
+            html: '<div class="pin pin-a"><span>A</span></div>',
+            iconSize: [28, 28],
+            iconAnchor: [14, 28]
+        });
+
+        const iconB = L.divIcon({
+            className: '',
+            html: '<div class="pin pin-b"><span>B</span></div>',
+            iconSize: [28, 28],
+            iconAnchor: [14, 28]
+        });
+
+        let markerA = L.marker([startLat, startLng], { icon: iconA }).addTo(map);
+        let markerB = null;
+        let routeLine = null;
+        let selectedStore = null;
+
+        function distanceVolOiseau(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function remplirSelect() {
+            selectEl.innerHTML = '';
+            if (magasins.length === 0) {
+                const opt = document.createElement('option');
+                opt.textContent = 'Aucun magasin enregistré';
+                selectEl.appendChild(opt);
+                sheetTitle.textContent = 'Aucun magasin physique';
+                sheetSub.textContent = 'Ajoute un magasin avec latitude/longitude dans /admin/';
+                return;
+            }
+
+            const tries = [...magasins].sort((a, b) =>
+                distanceVolOiseau(startLat, startLng, a.latitude, a.longitude) -
+                distanceVolOiseau(startLat, startLng, b.latitude, b.longitude)
+            );
+
+            tries.forEach((mag, index) => {
+                const opt = document.createElement('option');
+                opt.value = mag.id;
+                opt.textContent = mag.adresse ? `${mag.nom} (${mag.adresse})` : mag.nom;
+                selectEl.appendChild(opt);
+                if (!selectedStore && index === 0) {
+                    selectedStore = mag;
+                }
+            });
+
+            if (selectedStore) {
+                selectEl.value = selectedStore.id;
+            }
+        }
+
+        async function tracerItineraire() {
+            if (!selectedStore) return;
+
+            const destLat = selectedStore.latitude;
+            const destLng = selectedStore.longitude;
+
+            if (markerB) map.removeLayer(markerB);
+            markerB = L.marker([destLat, destLng], { icon: iconB }).addTo(map);
+
+            if (routeLine) map.removeLayer(routeLine);
+
+            sheetTitle.textContent = `Itinéraire vers ${selectedStore.nom}`;
+            btnNav.href = `https://www.google.com/maps/dir/?api=1&origin=${startLat},${startLng}&destination=${destLat},${destLng}`;
+
+            try {
+                const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${destLng},${destLat}?overview=full&geometries=geojson`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.routes && data.routes.length > 0) {
+                    const route = data.routes[0];
+                    const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+                    routeLine = L.polyline(coords, { color: '#b55c4a', weight: 5, opacity: 0.9 }).addTo(map);
+
+                    const km = (route.distance / 1000).toFixed(1).replace('.', ',');
+                    const min = Math.max(1, Math.round(route.duration / 60));
+
+                    sheetMetrics.textContent = `${min} min • ${km} km`;
+                    sheetSub.textContent = 'Fluide • Trajet le plus rapide';
+                    markerB.bindPopup(`<b>${selectedStore.nom}</b> • ${km} km`).openPopup();
+
+                    map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+                    return;
+                }
+            } catch (e) {
+                // Fallback si OSRM ne répond pas
+            }
+
+            const kmFallback = distanceVolOiseau(startLat, startLng, destLat, destLng).toFixed(1).replace('.', ',');
+            routeLine = L.polyline([[startLat, startLng], [destLat, destLng]], { color: '#b55c4a', weight: 4, dashArray: '6, 8' }).addTo(map);
+            sheetMetrics.textContent = `${kmFallback} km`;
+            sheetSub.textContent = 'Distance estimée à vol d’oiseau';
+            map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+        }
+
+        function mettreAJourDepart(lat, lng, label) {
+            startLat = lat;
+            startLng = lng;
+            departLabel.textContent = label;
+            markerA.setLatLng([lat, lng]);
+            remplirSelect();
+            tracerItineraire();
+        }
+
+        selectEl.addEventListener('change', function() {
+            const id = parseInt(this.value, 10);
+            selectedStore = magasins.find(m => m.id === id) || null;
+            tracerItineraire();
+        });
+
+        map.on('click', function(e) {
+            mettreAJourDepart(e.latlng.lat, e.latlng.lng, 'Position choisie sur la carte');
+        });
+
+        btnGps.addEventListener('click', function() {
+            if (!navigator.geolocation) {
+                departLabel.textContent = 'GPS non supporté';
+                return;
+            }
+            departLabel.textContent = 'Localisation...';
+            navigator.geolocation.getCurrentPosition(
+                pos => mettreAJourDepart(pos.coords.latitude, pos.coords.longitude, 'Ma position (GPS)'),
+                () => departLabel.textContent = 'GPS refusé (clique sur la carte)'
+            );
+        });
+
+        remplirSelect();
+        tracerItineraire();
+    </script>
+</body>
+</html>

@@ -15,4 +15,6 @@ urlpatterns = [
     # F9 : Historique
     path("historique/", views.history_view, name="history"),
     path("historique/clear/", views.clear_history_view, name="clear_history"),
+    path("carte/", views.carte_magasins, name="carte_magasins"),
+    path("magasin/<int:magasin_id>/carte/", views.magasin_carte, name="magasin_carte"),
 ]

@@ -224,3 +224,37 @@ def clear_history_view(request):
     if request.method == "POST":
         HistoriqueRecherche.objects.filter(utilisateur=request.user).delete()
     return redirect("history")
+def carte_magasins(request):
+    magasins = list(
+        Magasin.objects.filter(
+            type_magasin="physique",
+            latitude__isnull=False,
+            longitude__isnull=False,
+        ).values("id", "nom", "adresse", "site_web", "latitude", "longitude")
+    )
+    return render(
+        request,
+        "shop/carte_itineraire.html",
+        {
+            "magasins": magasins,
+        },
+    )
+
+
+def magasin_carte(request, magasin_id):
+    magasin = get_object_or_404(Magasin, id=magasin_id)
+    magasins = list(
+        Magasin.objects.filter(
+            type_magasin="physique",
+            latitude__isnull=False,
+            longitude__isnull=False,
+        ).values("id", "nom", "adresse", "site_web", "latitude", "longitude")
+    )
+    return render(
+        request,
+        "shop/carte_itineraire.html",
+        {
+            "magasin_selectionne": magasin,
+            "magasins": magasins,
+        },
+    )
