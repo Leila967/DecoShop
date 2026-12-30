@@ -53,7 +53,7 @@ def recherche_articles(request):
 
     return render(
         request,
-        "recherche.html",
+        "shop/recherche.html",
         {
             "resultats": resultats,
             "query": query,
@@ -79,7 +79,7 @@ def article_detail(request, pk):
 
     return render(
         request,
-        "detail.html",
+        "shop/detail.html",
         {
             "article": article,
             "offres": offres,
