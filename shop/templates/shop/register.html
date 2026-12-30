@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription - DecoShop</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 420px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        button { width: 100%; padding: 10px; background: #1976d2; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        input { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <h2>Créer un compte</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">S'inscrire</button>
+    </form>
+    <p>Déjà un compte ? <a href="{% url 'login' %}">Se connecter</a></p>
+</body>
+</html>
