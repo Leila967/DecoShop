@@ -13,10 +13,20 @@
 </div>
 
 <div class="content">
-    <div class="card" style="height:220px; background:linear-gradient(135deg,#e2d2be,#bfa382);"></div>
+    {% if article.image_url %}
+        <div class="card" style="height:220px; padding:0; overflow:hidden;">
+            <img src="{{ article.image_url }}" alt="{{ article.nom }}" style="width:100%; height:100%; object-fit:cover; display:block;">
+        </div>
+    {% else %}
+        <div class="card" style="height:220px; background:linear-gradient(135deg,#e2d2be,#bfa382);"></div>
+    {% endif %}
 
-    <span class="badge">Meilleur prix • Magasin physique</span>
+    {% if meilleure_offre %}
+        <span class="badge">Meilleur prix • {{ meilleure_offre.magasin.get_type_magasin_display }}</span>
+    {% endif %}
+
     <h2 style="margin:4px 0;">{{ article.nom }}</h2>
+
     {% if meilleure_offre %}
         <div style="font-size:26px; font-weight:800; margin-bottom:12px;">{{ meilleure_offre.prix }} DH</div>
 
@@ -25,8 +35,12 @@
             {% if meilleure_offre.magasin.adresse %}
                 <div><strong>Adresse :</strong> {{ meilleure_offre.magasin.adresse }}</div>
             {% endif %}
-            <div><strong>Disponibilité :</strong> {% if meilleure_offre.disponible %}En stock{% else %}Rupture{% endif %}</div>
+            <div><strong>Disponibilité :</strong> {{ meilleure_offre.disponibilite }}</div>
             <div><strong>Dernière mise à jour :</strong> {{ meilleure_offre.date_mise_a_jour|date:"d/m/Y" }}</div>
+        </div>
+    {% else %}
+        <div class="card" style="font-size:14px; color:var(--text);">
+            Aucune offre ni prix renseigné pour cet article. Ajoutez une <strong>Offre</strong> dans l’admin Django.
         </div>
     {% endif %}
 
